@@ -1,0 +1,28 @@
+import http.server
+import socketserver
+import os
+
+PORT = 8000
+
+class Handler(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, format, *args):
+        print(f"{self.client_address[0]} - {format % args}")
+
+def run_server(directory=None):
+    if directory:
+        os.chdir(directory)
+    
+    with socketserver.TCPServer(("", PORT), Handler) as httpd:
+        print(f"Serving at http://localhost:{PORT}")
+        print(f"Directory: {os.getcwd()}")
+        print("Press Ctrl+C to stop")
+        try:
+            httpd.serve_forever()
+        except KeyboardInterrupt:
+            print("\nShutting down server...")
+            httpd.shutdown()
+
+if __name__ == "__main__":
+    import sys
+    dir_path = sys.argv[1] if len(sys.argv) > 1 else "."
+    run_server(dir_path)
